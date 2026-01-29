@@ -1,75 +1,24 @@
-[![ESMF CI](https://github.com/esmf-org/esmf/actions/workflows/esmf-all-tests.yml/badge.svg)](https://github.com/esmf-org/esmf/actions/workflows/esmf-all-tests.yml)
-[![NUOPC App Prototypes Test](https://github.com/esmf-org/nuopc-app-prototypes/actions/workflows/develop-nightly.yml/badge.svg)](https://github.com/esmf-org/nuopc-app-prototypes/actions/workflows/develop-nightly.yml)
-[![ESMF Spack Test](https://github.com/esmf-org/esmf/actions/workflows/test-build-spack.yml/badge.svg)](https://github.com/esmf-org/esmf/actions/workflows/test-build-spack.yml)
-[![ESMF Docs](https://github.com/esmf-org/esmf/actions/workflows/build-esmf-docs.yml/badge.svg)](https://github.com/esmf-org/esmf/actions/workflows/build-esmf-docs.yml)
+# Earth System Modeling Framework Python Interface (ESMPy)
 
-# Earth System Modeling Framework (ESMF)
+> Copyright (c) 2002-2026, University Corporation for Atmospheric Research, Massachusetts Institute of Technology, Geophysical Fluid Dynamics Laboratory, University of Michigan, National Centers for Environmental Prediction, Los Alamos National Laboratory, Argonne National Laboratory, NASA Goddard Space Flight Center. Licensed under the University of Illinois-NCSA License.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.11205526.svg)](https://doi.org/10.5281/zenodo.11205526)
-
->Copyright (c) 2002-2026 University Corporation for Atmospheric Research, Massachusetts Institute of Technology, Geophysical Fluid Dynamics Laboratory, University of Michigan, National Centers for Environmental Prediction, Los Alamos National Laboratory, Argonne National Laboratory, NASA Goddard Space Flight Center. All rights reserved.
-
-Hello and welcome to ESMF.
-
- * The [ESMF User's Guide](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/) contains information on building and installing ESMF.
- * The [ESMF Reference Manual](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_refdoc/) contains information on the architecture of ESMF,
-   example code, and details of the API (Application Programming Interface).
- * Visit the [ESMF Web Site](http://earthsystemmodeling.org) for a general overview of the project.
+ * [ESMPy Documentation](https://earthsystemmodeling.org/esmpy_doc/nightly/develop/html/)
+   * [Installation](https://earthsystemmodeling.org/esmpy_doc/nightly/develop/html/install.html)
+   * [Tutorials](https://earthsystemmodeling.org/esmpy_doc/nightly/develop/html/examples.html)
  * Please contact <esmf_support@ucar.edu> with any questions or problems.
 
-## Downloading ESMF
+## Software Overview
 
-The ESMF library source code is available for download at GitHub:
- * https://github.com/esmf-org/esmf/releases
+ESMPy is a Python interface to the Earth System Modeling Framework (ESMF) regridding utility. ESMF is software for building and coupling weather, climate, and related models. ESMF has a robust, parallel and scalable remapping package, used to generate remapping weights. It can handle a wide variety of grids and options: logically rectangular grids and unstructured meshes; regional or global grids; 2D or 3D; and pole and masking options. ESMF also has capabilities to read grid information from NetCDF files in a variety of formats, including the Climate and Forecast (CF) V1.6 (a.k.a. GridSpec), UGRID, ESMF Unstructured and SCRIP conventions..
 
-## Building ESMF
+ESMPy provides a Grid to represent single-tile logically rectangular coordinate data, a Mesh for unstructured coordinates, and a LocStream for collections of unconnected points like observational data streams. ESMPy supports bilinear, nearest neighbor, higher order patch recovery, first-order conservative and second-order conservative regridding. There is also an option to ignore unmapped destination points, mask out points on either the source or destination, choose straight line or great circle paths when using spherical coordinates, create artificial poles and bipoles, and extrapolate data to points outside of the destination domain. Regridding on the sphere takes place in 3D Cartesian space, so the pole problem is not an issue as it commonly is with many Earth system grid remapping softwares.
 
-To build ESMF from source:
- * Consult the [Building ESMF](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/node10.html) section of the [ESMF User's Guide](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/).
- * For testing ESMF, see [Testing makefile targets](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/node11.html).
- 
-## Pre-built ESMF
- 
-Pre-built binaries for ESMF and ESMPy are available through a number of channels:
- * [Docker Hub](https://hub.docker.com/): Under [ESMF Organization](https://hub.docker.com/u/esmf). To install locally, run:
-   ```
-   docker run -it --rm esmf/esmf-build-release:latest
-   ```
-   Replace `latest` in the above command with a valid version, like `9.0.0`, in order to access a specific ESMF version.
-   
- * [Anaconda Conda-Forge](https://anaconda.org/conda-forge/): Under [conda-forge/esmpy](https://anaconda.org/conda-forge/esmpy). To install locally (_note Windows is not supported_), run:
-   ```
-   conda create -n esmpy -c conda-forge esmpy
-   ```
+## Regridding Overview
 
-## Running ESMF Command Line Tools
+Regridding, also called remapping or interpolation, is the process of changing the grid underneath field data values while preserving the qualities of the original data. Different kinds of transformations are appropriate for different problems. Regridding may be needed when communicating data between Earth system modeling components such as land and atmosphere, or between different data sets to support analysis or visualization.
 
- * To use the ESMF command line tools follow the instructions located in [Using Bundled ESMF Command Line Tools](https://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/node9.html).
+Regridding can be broken into two stages. The first stage is generation of an interpolation weight matrix that describes how points in the source grid contribute to points in the destination grid. The second stage is the multiplication of values on the source grid by the interpolation weight matrix to produce the appropriate values on the destination grid. ESMPy provides access to both stages through two separate interfaces.
 
-## Linking to ESMF
+There are many different interpolation methods, suitable for different problems. In ESMPy, the basic bilinear option is a two dimensional variant of linear interpolation. The higher order patch recovery is a second degree polynomial regridding method, which uses a least squares algorithm to calculate the polynomial. This method gives better derivatives in the resulting destination field than the bilinear method. There are two nearest-neighbor methods which map the points from one grid to the nearest corresponding point on the other grid, from either source to destination or vice versa. These are useful for extrapolation or categorical fields. 
 
- * To build your application against an ESMF installation follow the instructions located in [Compiling and Linking User Code against an ESMF Installation](http://earthsystemmodeling.org/docs/nightly/develop/ESMF_usrdoc/node7.html).
-
-## Add-On Packages
-
-Several add-on packages are included with ESMF under [`./src/addon`](https://github.com/esmf-org/esmf/tree/master/src/addon):  
- * [ESMPy](src/addon/esmpy) - Python interface to ESMF.
- * [ESMX](src/addon/ESMX) - A layer providing the Earth System Model eXecutable.
-   The ESMX layer is built on top of ESMF and NUOPC.
- * [NUOPC](src/addon/NUOPC) - Interoperability layer developed under the National Unified Operational Prediction Capability (NUOPC) program.
-
-See each addon package for a specific README file.
-
-## More Help
-
-Information about the ESMF project can be found at the ESMF web site:
- * https://www.earthsystemmodeling.org/
-
-Software documentation for the last release:
- * http://earthsystemmodeling.org/doc/
-
-Software documentation for all releases:
- * http://earthsystemmodeling.org/static/releases.html
- 
- Support:
- * http://earthsystemmodeling.org/support/
+The first-order conservative regridding is a method designed to preserve the integral of the field across the interpolation from source to destination. It uses the proportion of the area of the overlapping source and destination cells to determine appropriate weights. The second-order conservative method also preserves the integral, but uses the source gradient to give a smoother result than the first-order conservative. All of these methods can be broken down to a simple sparse matrix multiplication operation between interpolation weights and data values.
